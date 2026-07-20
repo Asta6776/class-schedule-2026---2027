@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Schedule | 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0a0f;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #ffffff;
+        }
+
+        /* Animated Background Orbs */
+        .bg-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.4) 0%, transparent 70%);
+            top: -200px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, transparent 70%);
+            top: 50%;
+            right: -150px;
+            animation-delay: -5s;
+            animation-duration: 25s;
+        }
+
+        .orb-3 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, transparent 70%);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -10s;
+            animation-duration: 22s;
+        }
+
+        .orb-4 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, transparent 70%);
+            top: 40%;
+            left: 10%;
+            animation-delay: -7s;
+            animation-duration: 18s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(30px, -40px) scale(1.05);
+            }
+            50% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+            75% {
+                transform: translate(40px, 30px) scale(1.02);
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 60px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        /* Day Filter Navigation */
+        .filter-nav {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .filter-container {
+            position: relative;
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+            max-width: 100%;
+            scrollbar-width: none;
+        }
+
+        .filter-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            position: absolute;
+            height: calc(100% - 12px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                        0 0 20px rgba(139, 92, 246, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            top: 6px;
+            left: 6px;
+            z-index: 0;
+        }
+
+        .filter-btn {
+            position: relative;
+            z-index: 1;
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            white-space: nowrap;
+            border-radius: 12px;
+        }
+
+        .filter-btn:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .filter-btn.active {
+            color: #ffffff;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Course Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        /* Course Card */
+        .course-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-radius: 20px 0 0 20px;
+        }
+
+        .course-card.category-general::before {
+            background: linear-gradient(180deg, #06b6d4, #0891b2);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .course-card.category-engineering::before {
+            background: linear-gradient(180deg, #8b5cf6, #7c3aed);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .course-card.category-english::before {
+            background: linear-gradient(180deg, #f472b6, #ec4899);
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+        }
+
+        .course-card.category-language::before {
+            background: linear-gradient(180deg, #34d399, #10b981);
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                        0 0 40px rgba(139, 92, 246, 0.1);
+        }
+
+        .course-card.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .course-card.visible {
+            opacity: 1;
+            transform: scale(1);
+            animation: cardEnter 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Card Header */
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .course-code {
+            display: inline-flex;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .course-code.category-general {
+            color: #22d3ee;
+            border-color: rgba(34, 211, 238, 0.3);
+        }
+
+        .course-code.category-engineering {
+            color: #a78bfa;
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+
+        .course-code.category-english {
+            color: #f472b6;
+            border-color: rgba(244, 114, 182, 0.3);
+        }
+
+        .course-code.category-language {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+
+        .course-title {
+            flex: 1;
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Card Body */
+        .card-body {
+            margin-bottom: 16px;
+        }
+
+        .time-room {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .time-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .time-icon, .room-icon {
+            width: 18px;
+            height: 18px;
+            opacity: 0.6;
+        }
+
+        .time-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .room-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Schedule Days */
+        .schedule-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .day-badge {
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .day-badge.active {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* Card Footer */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .units-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(59, 130, 246, 0.15));
+            border-radius: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .units-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #a78bfa;
+        }
+
+        .units-label {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .instructor {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-style: italic;
+            text-align: right;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 24px;
+            text-align: center;
+        }
+
+        .empty-state.visible {
+            display: flex;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 24px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .filter-btn {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .course-card {
+                padding: 20px;
+            }
+
+            .stats-bar {
+                gap: 16px;
+            }
+
+            .stat-item {
+                padding: 10px 16px;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 16px 12px 40px;
+            }
+
+            .filter-container {
+                padding: 4px;
+                border-radius: 12px;
+            }
+
+            .filter-btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+
+            .filter-pill {
+                border-radius: 10px;
+            }
+
+            .course-title {
+                font-size: 0.95rem;
+            }
+
+            .time-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Orbs -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Course Schedule</h1>
+            <p>Academic Year 2026 — Your Weekly Overview</p>
+        </header>
+
+        <!-- Day Filter Navigation -->
+        <nav class="filter-nav">
+            <div class="filter-container">
+                <div class="filter-pill" id="filterPill"></div>
+                <button class="filter-btn active" data-day="all">All Days</button>
+                <button class="filter-btn" data-day="Mo">Monday</button>
+                <button class="filter-btn" data-day="Tu">Tuesday</button>
+                <button class="filter-btn" data-day="We">Wednesday</button>
+                <button class="filter-btn" data-day="Th">Thursday</button>
+                <button class="filter-btn" data-day="Fr">Friday</button>
+                <button class="filter-btn" data-day="Sa">Saturday</button>
+            </div>
+        </nav>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-value" id="totalCourses">9</span>
+                <span class="stat-label">Courses</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="totalUnits">24</span>
+                <span class="stat-label">Units</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="visibleClasses">9</span>
+                <span class="stat-label">Classes</span>
+            </div>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <div class="cards-grid" id="cardsGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <h3 class="empty-title">No Classes Scheduled</h3>
+            <p class="empty-text">Enjoy your free time on this day!</p>
+        </div>
+    </div>
+
+    <script>
+        // Course Data
+        const courses = [
+            {
+                code: "CAED",
+                title: "Career Education and Personality Development",
+                units: 3,
+                room: "NAS 304",
+                category: "general",
+                instructor: "Fabe, Alyzza",
+                schedules: [
+                    { days: ["Mo", "Tu", "We", "Th"], time: "10:30 AM - 12:00 PM", startMinutes: 630 }
+                ]
+            },
+            {
+                code: "FIL 1",
+                title: "Introduksyon sa Pag-Aaral nang Wika",
+                units: 3,
+                room: "NAS 406",
+                category: "language",
+                instructor: "Sangalia, Magno Godeluz",
+                schedules: [
+                    { days: ["Mo", "Tu", "We", "Th"], time: "09:00 AM - 10:30 AM", startMinutes: 540 }
+                ]
+            },
+            {
+                code: "ECE 12",
+                title: "Feedback and Control Systems",
+                units: 4,
+                room: "ECE LAB",
+                category: "engineering",
+                instructor: "Almonte, Joel J",
+                schedules: [
+                    { days: ["Mo", "Tu", "We"], time: "05:15 PM - 06:15 PM", startMinutes: 1035 },
+                    { days: ["Sa"], time: "09:00 AM - 12:00 PM", startMinutes: 540 }
+                ]
+            },
+            {
+                code: "EE 10",
+                title: "Electrical Standards and Practices",
+                units: 1,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Almonte, Joel J",
+                schedules: [
+                    { days: ["Tu", "Th"], time: "06:15 PM - 07:45 PM", startMinutes: 1095 }
+                ]
+            },
+            {
+                code: "EE 11",
+                title: "Electrical Systems and Illumination Engineering Design",
+                units: 5,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Virtudez, Tomas Galanido",
+                schedules: [
+                    { days: ["Mo", "We"], time: "07:15 PM - 09:15 PM", startMinutes: 1155 },
+                    { days: ["Fr"], time: "08:15 PM - 09:15 PM", startMinutes: 1215 },
+                    { days: ["Sa"], time: "04:00 PM - 08:00 PM", startMinutes: 960 }
+                ]
+            },
+            {
+                code: "EE 12",
+                title: "EE Seminars/Colloquia",
+                units: 1,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Aca-Ac, Niño Ludy Polongasa",
+                schedules: [
+                    { days: ["Fr"], time: "01:00 PM - 04:00 PM", startMinutes: 780 }
+                ]
+            },
+            {
+                code: "EE 9",
+                title: "Electrical Machines 2",
+                units: 4,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Dildig, Julius Madjos",
+                schedules: [
+                    { days: ["Mo", "We"], time: "06:15 PM - 07:15 PM", startMinutes: 1095 },
+                    { days: ["Tu", "Th"], time: "07:45 PM - 09:15 PM", startMinutes: 1185 },
+                    { days: ["Sa"], time: "08:00 AM - 09:00 AM", startMinutes: 480 }
+                ]
+            },
+            {
+                code: "EE PROJECT 1",
+                title: "Research Project or Capstone Design Project 1",
+                units: 1,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Cabañeros, Faith Gonzales",
+                schedules: [
+                    { days: ["Fr"], time: "09:00 AM - 12:00 PM", startMinutes: 540 }
+                ]
+            },
+            {
+                code: "ES 5",
+                title: "Engineering Management",
+                units: 2,
+                room: "EELAB",
+                category: "engineering",
+                instructor: "Cabañeros, Faith Gonzales",
+                schedules: [
+                    { days: ["Mo", "We"], time: "03:30 PM - 04:30 PM", startMinutes: 930 }
+                ]
+            }
+        ];
+
+        const dayNames = {
+            "Mo": "Monday",
+            "Tu": "Tuesday",
+            "We": "Wednesday",
+            "Th": "Thursday",
+            "Fr": "Friday",
+            "Sa": "Saturday"
+        };
+
+        // DOM Elements
+        const cardsGrid = document.getElementById('cardsGrid');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const filterPill = document.getElementById('filterPill');
+        const emptyState = document.getElementById('emptyState');
+        const visibleClassesEl = document.getElementById('visibleClasses');
+
+        // Create course cards
+        function createCourseCard(course, scheduleIndex = 0, day = null) {
+            const schedule = course.schedules[scheduleIndex];
+            const card = document.createElement('div');
+            card.className = `course-card category-${course.category} visible`;
+            card.dataset.days = JSON.stringify(schedule.days);
+            card.dataset.startMinutes = day ? schedule.startMinutes : 0;
+
+            const allDays = course.schedules.flatMap(s => s.days);
+            const uniqueDays = [...new Set(allDays)];
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="course-code category-${course.category}">${course.code}</span>
+                    <h3 class="course-title">${course.title}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="time-room">
+                        <div class="time-info">
+                            <svg class="time-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="time-text">${schedule.time}</span>
+                        </div>
+                        <div class="room-info">
+                            <svg class="room-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="room-text">${course.room}</span>
+                        </div>
+                    </div>
+                    <div class="schedule-days">
+                        ${uniqueDays.map(d => `
+                            <span class="day-badge ${day && schedule.days.includes(d) && d === day ? 'active' : ''}">${d}</span>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="units-badge">
+                        <span class="units-value">${course.units}</span>
+                        <span class="units-label">Units</span>
+                    </div>
+                    <span class="instructor">${course.instructor}</span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Render all cards
+        function renderAllCards() {
+            cardsGrid.innerHTML = '';
+            courses.forEach(course => {
+                const card = createCourseCard(course);
+                cardsGrid.appendChild(card);
+            });
+            updateVisibleCount(courses.length);
+        }
+
+        // Filter cards by day
+        function filterByDay(day) {
+            cardsGrid.innerHTML = '';
+            
+            if (day === 'all') {
+                renderAllCards();
+                emptyState.classList.remove('visible');
+                return;
+            }
+
+            // Collect all classes for this day with their schedules
+            const dayClasses = [];
+            courses.forEach(course => {
+                course.schedules.forEach((schedule, idx) => {
+                    if (schedule.days.includes(day)) {
+                        dayClasses.push({
+                            course,
+                            scheduleIndex: idx,
+                            startMinutes: schedule.startMinutes
+                        });
+                    }
+                });
+            });
+
+            // Sort by start time
+            dayClasses.sort((a, b) => a.startMinutes - b.startMinutes);
+
+            if (dayClasses.length === 0) {
+                emptyState.classList.add('visible');
+                updateVisibleCount(0);
+                return;
+            }
+
+            emptyState.classList.remove('visible');
+
+            dayClasses.forEach((item, index) => {
+                const card = createCourseCard(item.course, item.scheduleIndex, day);
+                card.style.animationDelay = `${index * 0.08}s`;
+                cardsGrid.appendChild(card);
+            });
+
+            updateVisibleCount(dayClasses.length);
+        }
+
+        // Update visible classes count
+        function updateVisibleCount(count) {
+            visibleClassesEl.textContent = count;
+        }
+
+        // Move filter pill
+        function movePill(button) {
+            const rect = button.getBoundingClientRect();
+            const containerRect = button.parentElement.getBoundingClientRect();
+            
+            filterPill.style.width = `${rect.width}px`;
+            filterPill.style.left = `${rect.left - containerRect.left}px`;
+        }
+
+        // Initialize pill position
+        function initPill() {
+            const activeBtn = document.querySelector('.filter-btn.active');
+            if (activeBtn) {
+                movePill(activeBtn);
+            }
+        }
+
+        // Event Listeners
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                movePill(btn);
+                filterByDay(btn.dataset.day);
+            });
+        });
+
+        // Handle resize
+        window.addEventListener('resize', initPill);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAllCards();
+            setTimeout(initPill, 100);
+        });
+    </script>
+</body>
+</html>
